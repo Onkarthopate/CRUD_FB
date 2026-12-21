@@ -1,10 +1,8 @@
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import globalErrorMiddleware from "./middleware/errorMiddleware.js";
-
-dotenv.config();
 
 const app = express();
 

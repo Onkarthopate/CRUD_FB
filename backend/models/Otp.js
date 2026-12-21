@@ -1,33 +1,27 @@
 import mongoose from "mongoose";
-import User from "./User";
 
-const OtpTable = mongoose.Schema({
-    userId: {
-        type: mongoose.Schema.ObjectId,
-        ref: User,
+const otpTable = mongoose.Schema({
+    email: {
+        type: String,
+        required: true,
+        index: true,
     },
     otp: {
         type: String,
         required: true,
     },
-    purpose: {
-        type: String,
-        enum: ["LOGIN", "FORGET_PASS"],
+    expiresAt: {
+        type: Date,
         required: true,
-    },
-    attempts: {
-        type: Number,
-        default: 0,
-    },
+    }
+},
+    {
+        timestamps: true
+    }
+);
 
-    verified: {
-        type: Boolean,
-        default: false,
-    },
+// MongoDB removes the document automatically once expiresAt has passed
+otpTable.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-}, {
-    timestamps: true
-});
-
-const Otp = mongoose.model("OtpTable",OtpTable);
+const Otp = mongoose.model("Otp", otpTable);
 export default Otp;
