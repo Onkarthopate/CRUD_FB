@@ -1,8 +1,4 @@
-import User from "../models/User.js";
-import CustomError from "../errorWrapper/customError.js";
-import tokenGenrate from "../utils/tokenGenrate.js";
-import { comparePassword } from "../utils/commonUtils.js";
-import { forgetPasswordService, loginService, registerService, resetPasswordService } from "../service/authService.js";
+import { changePasswordService, forgetPasswordService, loginService, registerService, resetPasswordService } from "../service/authService.js";
 
 
 export const loginController = async (req, res) => {
@@ -37,10 +33,6 @@ export const registerController = async (req, res) => {
 export const forgetPasswordController = async (req,res)=>{
     const { email } = req.body;
 
-    if(!email){
-        throw new CustomError(400,"Email is required");
-    }
-
     await forgetPasswordService({email});
 
     res.status(200).json({
@@ -59,4 +51,15 @@ export const resetPasswordController = async (req, res) => {
         success: true,
         message: result.message
     });
+}
+
+export const changePasswordController = async (req,res) => {
+    const {email , newPass , confirmPass} = req.body;
+
+    await changePasswordService({email, newPass , confirmPass });
+
+    res.status(200).json({
+        success:true,
+        message : "Password change sucessfully"
+    })
 }

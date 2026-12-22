@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import CustomError from "../errorWrapper/customError.js";
 import User from "../models/User.js";
 import Otp from "../models/Otp.js";
@@ -95,6 +94,10 @@ export const loginService = async ({ email, mobileNum, password }) => {
 
 export const forgetPasswordService = async ({ email }) => {
 
+    if (!email) {
+        throw new CustomError(400, "Email is required");
+    }
+
     const normalizeMail = email.trim().toLowerCase();
 
     const emailExist = await User.findOne({ email: normalizeMail });
@@ -106,11 +109,11 @@ export const forgetPasswordService = async ({ email }) => {
     const otp = getOtp;
 
     await Otp.deleteMany({ email: normalizeMail });
-    
+
     await Otp.create({
         email: normalizeMail,
         otp: await hashPassword(otp, 10),
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000)
+        expiresAt: new Date(Date.now() + 1 * 60 * 1000)
     });
 
     await sendMailService({
@@ -139,7 +142,6 @@ export const resetPasswordService = async ({ email, otp, newPassword }) => {
 
     const otpRecord = await Otp.findOne({ email: normalizeMail }).sort({ createdAt: -1 });
 
-    // expiresAt check covers the delay before MongoDB's TTL cleanup runs
     if (!otpRecord || otpRecord.expiresAt < new Date()) {
         throw new CustomError(400, "Invalid or expired OTP");
     }
@@ -161,3 +163,34 @@ export const resetPasswordService = async ({ email, otp, newPassword }) => {
 
     return { message: "Password reset successfully" };
 };
+
+export const changePasswordService = async ({ email, newPass, confirmPass }) => {
+
+
+    if (!email || !newPass || !confirmPass) {
+        throw new CustomError("All field are required");
+    }
+
+    if (newPass !== confirmPass) {
+        throw new CustomError("Password not match");
+    }
+
+    const user = await User.findOne({
+        email: email.trim().toLowerCase()
+    });
+
+    if (!user) {
+        throw new CustomError(404, "User not found");
+    }
+
+    const hashPass = await hashPassword(newPass, 10);
+
+    if (!hashPass) {
+        throw new CustomError("Invalid Password");
+    }
+
+    user.password = hashPass;
+    await user.save();
+
+    return true;
+}
