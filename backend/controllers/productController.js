@@ -1,4 +1,4 @@
-import { createProductService, deleteProductsService, getAllproductsService } from "../service/productsService.js";
+import { createProductService, deleteProductsService, getAllproductsService, updateProductService } from "../service/productsService.js";
 
 export const getAllproducts = async (req, res) => {
 
@@ -27,6 +27,22 @@ export const createProducts = async (req, res) => {
         success: true,
         message: "Product created successfully",
         products: product,
+    })
+}
+
+export const updateProducts = async (req, res) => {
+    const { description, productName, Quantity, categoryId } = req.body;
+
+    const Image = req.file?.path;
+    const {id} = req.params;
+
+    const result = await updateProductService({ description, productName, Quantity, categoryId, Image, id });
+    
+
+    res.status(200).json({
+        sucess: false,
+        message: "Product updated successfully",
+        results: result,
     })
 }
 

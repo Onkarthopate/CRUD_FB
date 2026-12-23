@@ -105,6 +105,62 @@ export const createProductService = async ({ productName, description, Quantity,
 //     return product;
 // }
 
+export const updateProductService = async ({ description, Image, productName, id, Quantity, categoryId }) => {
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new CustomError("Invalid product ID");
+    }
+
+    if (!productName || !description || !Quantity || !categoryId) {
+        throw new CustomError(400, "All field are necessary");
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+        throw new CustomError(400, "Invalid category ID");
+    }
+
+    const newQuantity = Number(Quantity);
+
+    if (!Number.isFinite(newQuantity) || newQuantity <= 0) {
+        throw new CustomError(400, "Invalid product quantity");
+    }
+
+    const category = await Category.findById(categoryId);
+
+    if (!category) {
+        throw new CustomError(404, "Category not found");
+    }
+
+    const updateData = {
+        productName,
+        description,
+        Quantity: newQuantity,
+        categoryId
+    };
+
+    if (Image) {
+        updateData.Image = Image;
+    }
+
+    const product = await Product.findByIdAndUpdate(id,
+        {
+            $set: {
+                updateData
+            }
+        }, {
+        new: true,
+        runValidators: true,
+    }
+    );
+
+    if (!product) {
+        throw new CustomError(404, "Product not found");
+    }
+
+    return product;
+
+}
+
 export const deleteProductsService = async ({ id }) => {
 
     if (!mongoose.Types.ObjectId.isValid(id)) {

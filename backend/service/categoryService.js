@@ -57,20 +57,33 @@ export const updateCategoriesService = async ({ description, Image, categoryName
         throw new CustomError("Invalid category ID");
     }
 
-    if (!categoryName || !description || !Image) {
+    if (!categoryName || !description) {
         throw new CustomError(400, "All field are necessary");
     }
+
+    const updateData = {
+        categoryName,
+        description
+    };
 
     const category = await Category.findByIdAndUpdate(id,
         {
             $set: {
-                categoryName, description, Image
+                updateData,
             }
         }, {
         new: true,
         runValidators: true,
     }
     );
+
+    if (Image) {
+        updateData.Image = Image;
+    }
+
+    if (!category) {
+        throw new CustomError(404, "Category not found");
+    }
 
     return category;
 
