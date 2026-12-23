@@ -1,5 +1,5 @@
-import CustomError from "../errorWrapper/customError";
-import Category from "../models/Category";
+import CustomError from "../errorWrapper/customError.js";
+import Category from "../models/Category.js";
 
 export const getAllCategoryService = async ({ page, limit }) => {
 

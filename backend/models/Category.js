@@ -10,8 +10,8 @@ const CategoryTable = mongoose.Schema({
         required: true,
     },
     totalQuantity: {
-        type: String,
-        // required: true,
+        type: Number,
+        default : 0,
     },
     Image: {
         type: String,
