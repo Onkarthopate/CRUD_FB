@@ -2,6 +2,7 @@ import { mongo } from "mongoose";
 import CustomError from "../errorWrapper/customError.js";
 import Category from "../models/Category.js";
 import mongoose from "mongoose";
+import Product from "../models/Product.js";
 
 export const getAllCategoryService = async ({ page, limit }) => {
 
@@ -93,6 +94,20 @@ export const deleteCategoriesService = async ({ id }) => {
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
         throw new CustomError(400, "Category Id invalid");
+    }
+
+    const categoryExist = await Category.findById(id);
+
+    if (!categoryExist) {
+        throw new CustomError("Category id is not found");
+    }
+
+    const productExist = await Product.countDocuments({ categoryId: id });
+
+    if (productExist > 0) {
+        throw new CustomError(
+            400,"Cannot delete category. Products are associated with this category."
+        );
     }
 
     const deleteCategory = await Category.findByIdAndDelete(id);
