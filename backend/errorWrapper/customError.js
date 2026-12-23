@@ -1,4 +1,4 @@
-class CustomerError extends Error {
+class CustomError extends Error {
   constructor(statusCode, message) {
     super(message);
     this.statusCode = statusCode;
@@ -9,4 +9,4 @@ class CustomerError extends Error {
   }
 }
 
-export default CustomerError;
+export default CustomError;
