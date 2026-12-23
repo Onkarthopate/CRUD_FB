@@ -3,12 +3,23 @@ import CustomError from "../errorWrapper/customError.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
 
-export const getAllproductsService = async ({ page, limit }) => {
+export const getAllproductsService = async ({ page, limit, categoryId }) => {
     const skip = (page - 1) * limit;
 
-    const totalProducts = await Product.countDocuments();
+    const filter = {};
 
-    const products = await Product.find().skip(skip).limit(limit);
+    if (categoryId) {
+
+        if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+            throw new CustomError("Invalid category ID");
+        }
+
+        filter.categoryId = categoryId;
+    }
+
+    const totalProducts = await Product.countDocuments(filter);
+
+    const products = await Product.find(filter).skip(skip).limit(limit);
 
     const totalPages = Math.ceil(totalProducts / limit);
 
@@ -17,7 +28,6 @@ export const getAllproductsService = async ({ page, limit }) => {
         page,
         limit,
         totalPages,
-        totalCategories,
         hasNextPage: page < totalPages,
         hasPreviousPage: page > 1,
         products
@@ -25,7 +35,7 @@ export const getAllproductsService = async ({ page, limit }) => {
 }
 
 export const createProductService = async ({ productName, description, Quantity, categoryId, Image }) => {
-   
+
     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
         throw new CustomError(400, "Invalid Category ID");
     }

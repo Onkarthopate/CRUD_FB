@@ -5,13 +5,14 @@ export const getAllproducts = async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.max(1, parseInt(req.query.limit) || 10);
 
-    const result = await getAllproductsService({ page, limit });
+    const {categoryId} = req.query ;    
+
+    const result = await getAllproductsService({ page, limit , categoryId});
 
     res.status(200).json({
         success: true,
         message: "Product fetched successfully",
         ...result,
-
     })
 }
 
