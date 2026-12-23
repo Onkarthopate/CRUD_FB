@@ -1,5 +1,7 @@
+import { mongo } from "mongoose";
 import CustomError from "../errorWrapper/customError.js";
 import Category from "../models/Category.js";
+import mongoose from "mongoose";
 
 export const getAllCategoryService = async ({ page, limit }) => {
 
@@ -27,7 +29,6 @@ export const getAllCategoryService = async ({ page, limit }) => {
 export const createCategoryService = async ({
     categoryName,
     description,
-    totalQuantity,
     Image
 }) => {
 
@@ -45,8 +46,46 @@ export const createCategoryService = async ({
         categoryName,
         description,
         Image,
-        totalQuantity
     });
 
     return Categories;
 };
+
+export const updateCategoriesService = async ({ description, Image, categoryName, id }) => {
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new CustomError("Invalid category ID");
+    }
+
+    if (!categoryName || !description || !Image) {
+        throw new CustomError(400, "All field are necessary");
+    }
+
+    const category = await Category.findByIdAndUpdate(id,
+        {
+            $set: {
+                categoryName, description, Image
+            }
+        }, {
+        new: true,
+        runValidators: true,
+    }
+    );
+
+    return category;
+
+}
+
+export const deleteCategoriesService = async ({ id }) => {
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new CustomError(400, "Category Id invalid");
+    }
+
+    const deleteCategory = await Category.findByIdAndDelete(id);
+
+    if (!deleteCategory) {
+        throw new CustomError(404, "category not found");
+    }
+    return deleteCategory;
+}

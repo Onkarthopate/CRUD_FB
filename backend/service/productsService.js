@@ -70,3 +70,69 @@ export const createProductService = async ({ productName, description, Quantity,
 
     return products;
 }
+
+// export const deleteProductsService = async ({ id }) => {
+
+//     if (!mongoose.Types.ObjectId.isValid(id)) {
+//         throw new CustomError(400, "Category Id invalid");
+//     }
+
+//     const product = await Product.findById(id).populate({
+//         path: "categoryId",
+//         select: "categoryName totalQuantity"
+//     });
+
+//     if (!product) {
+//         throw new CustomError(404, "Product id not found");
+//     }
+
+//     if (!product.categoryId) {
+//         throw new CustomError(404, "Category not found");
+//     }
+
+//     // const QuantityCategory = product.categoryId.totalQuantity - product.Quantity;
+//     // console.log(QuantityCategory);
+
+//     await Category.findByIdAndUpdate(product.categoryId._id, {
+//         $inc: {
+//             totalQuantity: -product.Quantity
+//             // totalQuantity: QuantityCategory
+//         }
+//     });
+
+//     await Product.findByIdAndDelete(id);
+
+//     return product;
+// }
+
+export const deleteProductsService = async ({ id }) => {
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new CustomError(400, "Product Id invalid");
+    }
+
+    const product = await Product.findById(id);
+
+    if (!product) {
+        throw new CustomError(404, "Product not found");
+    }
+
+    const category = await Category.findById(product.categoryId);
+
+    if (!category) {
+        throw new CustomError(404, "Category not found");
+    }
+
+    await Category.findByIdAndUpdate(
+        product.categoryId,
+        {
+            $inc: {
+                totalQuantity: -product.Quantity
+            }
+        }
+    );
+
+    await Product.findByIdAndDelete(id);
+
+    return product;
+};
